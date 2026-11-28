@@ -1,0 +1,29 @@
+.photo {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--orange);
+  object-fit: cover;
+}
+
+.md {
+  width: 76px;
+  height: 76px;
+  font-size: 30px;
+}
+
+// The profile card: framed in white against the peach panel.
+.lg {
+  width: 108px;
+  height: 108px;
+  border: 4px solid var(--surface);
+  font-size: 44px;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}

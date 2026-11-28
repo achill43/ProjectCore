@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-checks.sh lint",
+            "timeout": 180,
+            "statusMessage": "pre-commit: ruff, isort, pyright"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-checks.sh pytest",
+            "timeout": 1800,
+            "asyncRewake": true
+          }
+        ]
+      }
+    ]
+  }
+}

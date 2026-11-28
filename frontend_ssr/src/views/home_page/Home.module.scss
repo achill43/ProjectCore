@@ -1,0 +1,80 @@
+.home {
+  padding-bottom: 72px;
+}
+
+.heroWrap {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 36px var(--gutter) 0;
+}
+
+// ---- Hero ------------------------------------------------------------------
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+}
+
+.heroMain {
+  display: flex;
+  flex: 999 1 600px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px 20px 24px;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.figure {
+  margin: 0;
+  padding: 18px 22px 12px;
+}
+
+.sheetNumber {
+  position: absolute;
+  top: 6px;
+  right: 18px;
+  color: color-mix(in srgb, var(--bp-drawing) 12%, transparent);
+  font-family: var(--font-display);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.figureDrawing {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.4vw, 88px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 575px) {
+  .heroMain {
+    padding: 8px 4px 12px;
+  }
+}

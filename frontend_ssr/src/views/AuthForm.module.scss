@@ -1,0 +1,88 @@
+// The form side of the sign-in, sign-up and confirmation screens.
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.phoneInput {
+  height: 50px;
+  font-size: 16px;
+}
+
+.submit {
+  height: 52px;
+  font-size: 16px;
+}
+
+.footer {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.telegramNote {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  font-size: 14px;
+  line-height: 1.5;
+
+  > i {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+}
+
+.resend {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.resendBtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--orange-deep);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+}

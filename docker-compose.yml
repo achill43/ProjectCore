@@ -1,0 +1,154 @@
+version: '3'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.backend
+    restart: always
+    volumes:
+      - ./backend/src:/src
+      # Uploaded photos and images (LocalFileStorageService), kept across
+      # rebuilds like the database, which stores their URLs.
+      - ./var/files:/files
+    ports:
+      - 8000:8000
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - database
+      - redis
+    networks:
+      - core_network
+
+
+  database:
+    image: postgres:13-alpine
+    ports:
+      - "5432:5432"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./var/postgres:/var/lib/postgresql/data/
+    networks:
+      - core_network
+
+  # Next.js dev server: edits under ./frontend_ssr reload in the browser.
+  frontend_ssr:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.frontend_ssr
+      target: dev
+    restart: always
+    volumes:
+      - ./frontend_ssr:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      API_URL_INTERNAL: http://backend:8000
+    ports:
+      # host:container. The server listens on 3000 inside the container.
+      - "3001:3000"
+    networks:
+      - core_network
+    depends_on:
+      - backend
+
+  # Production build (standalone server), to check what gets deployed. Only
+  # started when named; stop frontend_ssr first, both use port 3001:
+  #   docker compose stop frontend_ssr
+  #   docker compose up -d --build frontend_ssr_prod
+  frontend_ssr_prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.frontend_ssr
+      # Inlined into the browser bundle at build time: rebuild after changing.
+      # The browser reaches the backend through the published port.
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+        NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID: ${NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID:-}
+    restart: always
+    environment:
+      # Server-side requests (page metadata) go over the compose network.
+      API_URL_INTERNAL: http://backend:8000
+    ports:
+      - "3001:3000"
+    networks:
+      - core_network
+    depends_on:
+      - backend
+
+  # Celery's broker and result backend (REDIS_URL in config.py). Not published
+  # on the host: everything that uses it reaches it over core_network, and it
+  # has no password. For redis-cli: docker compose exec redis redis-cli
+  redis:
+    image: redis:7.0
+    restart: always
+    volumes:
+      - ./var/redis:/data
+    networks:
+      - core_network
+
+  # Runs the Celery tasks (backend/src/worker). Same image, code and env as
+  # backend. watchfiles restarts it when a .py file changes, as uvicorn's
+  # reload does for the API; --filter python keeps test.db and the uploads
+  # from restarting it too.
+  celery_worker:
+    container_name: core-celery-worker
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.backend
+    restart: always
+    # One process, so tasks run one at a time. Prefetching is off in
+    # worker/celery_app.py (worker_disable_prefetch), which says why.
+    command: "watchfiles --filter python 'celery -A worker.celery_app:celery_app worker --concurrency=1 -l info' /src"
+    volumes:
+      - ./backend/src:/src
+      - ./var/files:/files
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - database
+      - redis
+    networks:
+      - core_network
+
+  # Sends the periodic tasks of beat_schedule (worker/celery_app.py) to the
+  # worker. Its schedule file stays in the container, out of backend/src.
+  celery_beat:
+    container_name: core-celery-beat
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.backend
+    restart: always
+    command: "watchfiles --filter python 'celery -A worker.celery_app:celery_app beat -l info --schedule=/tmp/celerybeat-schedule' /src"
+    volumes:
+      - ./backend/src:/src
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - redis
+    networks:
+      - core_network
+
+  # Celery's web UI: http://localhost:5555. Flower 2 is the release for Celery 5.
+  # It has no login and can revoke tasks, so it is published on localhost only.
+  # The broker is the default REDIS_URL of config.py: the image is a third
+  # party's, so it does not get backend/.env and the secrets in it. If you set
+  # REDIS_URL there, set it here too.
+  flower:
+    container_name: core-flower
+    image: mher/flower:2.0.1
+    restart: always
+    command: "celery --broker=redis://redis:6379/0 flower --port=5555"
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      - redis
+    networks:
+      - core_network
+
+networks:
+  core_network:

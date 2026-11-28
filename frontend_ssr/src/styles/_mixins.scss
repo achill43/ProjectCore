@@ -1,0 +1,24 @@
+// A drawing sheet: pale blue with a 100 px and a 20 px grid. Used by the
+// blueprint panels and by anything that draws its own frame around one.
+@mixin blueprint-grid {
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+}
+
+// The same sheet with a single fine grid, for small thumbnails.
+@mixin blueprint-grid-fine($size: 16px) {
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: $size $size;
+}

@@ -1,0 +1,135 @@
+.backdrop {
+  --dialog-gap: 48px;
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // No vertical padding: a sticky footer stops at the padding, which would
+  // leave the form showing below it. The spacers below keep the gap instead.
+  padding: 0 16px;
+  overflow-y: auto;
+  background-color: rgba(28, 28, 26, 0.55);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 0 0 var(--dialog-gap);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: auto 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.sm {
+  max-width: 580px;
+}
+.md {
+  max-width: 660px;
+}
+.lg {
+  max-width: 720px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orange-deep);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover {
+    background: #e8e4da;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px 24px;
+}
+
+// The backdrop scrolls a tall dialog rather than its body (a scrolling body
+// would clip the pickers' dropdowns), so the footer sticks to the bottom of
+// the screen to keep the submit button in reach. Under the dropdowns (z 20).
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--surface);
+}
+
+@media (max-width: 575px) {
+  .backdrop {
+    --dialog-gap: 16px;
+    padding: 0 8px;
+  }
+  .title {
+    font-size: 26px;
+  }
+  .header,
+  .body,
+  .footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

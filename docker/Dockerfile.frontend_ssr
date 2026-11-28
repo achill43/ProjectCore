@@ -1,0 +1,59 @@
+# Next.js (SSR) frontend. Build context is the repository root, like the other
+# images, so paths below are prefixed with ./frontend_ssr.
+# Next.js 16 needs Node >= 20.9; Node 24 matches the local toolchain that
+# writes package-lock.json.
+
+# 1. Dependencies: cached until package.json or the lockfile changes.
+FROM node:24-alpine AS deps
+WORKDIR /app
+COPY ./frontend_ssr/package.json ./frontend_ssr/package-lock.json ./
+RUN npm ci
+
+# 2. Development server (target `dev`, used by docker-compose.yml). The
+# source is bind-mounted over /app, so nothing is copied here; node_modules
+# come from the deps stage and `next dev` reloads on file changes.
+# NEXT_PUBLIC_* values are read from frontend_ssr/.env.local at startup.
+FROM deps AS dev
+ENV NEXT_TELEMETRY_DISABLED=1
+EXPOSE 3000
+CMD ["npm", "run", "dev"]
+
+# 3. Build.
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY ./frontend_ssr ./
+
+# NEXT_PUBLIC_* values are inlined into the browser bundle at build time, so
+# they are build args, not runtime env vars. Changing them needs a rebuild.
+# The API URL is what the *browser* uses, hence localhost rather than the
+# compose service name.
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+ARG NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID=
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY \
+    NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID=$NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID \
+    NEXT_TELEMETRY_DISABLED=1
+
+RUN npm run build
+
+# 4. Runtime: only the standalone server, static assets and public files.
+FROM node:24-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
+
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+
+USER nextjs
+EXPOSE 3000
+
+CMD ["node", "server.js"]

@@ -1,0 +1,102 @@
+name: STO UA CI/CD
+
+on:
+  pull_request:
+    # reopened too: otherwise a closed and reopened PR keeps stale checks.
+    types: [opened, synchronize, reopened]
+    branches:
+      - master
+      - main
+      - development
+
+# Read-only: these jobs only check out and test the code. The review bot runs
+# from claude-code-review.yml, only when a PR is opened.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+          
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry config virtualenvs.create false
+          cd backend
+          poetry install --no-root
+      
+      - name: Run tests
+        run: |
+          cd backend/src
+          export PYTHONPATH="${PYTHONPATH}:$(pwd)"
+          pytest -p no:warnings tests/
+
+  # The checks of .pre-commit-config.yaml, at the versions it pins. They only
+  # report: CI never fixes or reformats the code.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff==0.17.6 isort==5.12.0
+
+      # Both Ruff steps read [tool.ruff] in pyproject.toml.
+      - name: Ruff lint
+        run: |
+          ruff check --output-format=github .
+
+      # The steps below run even when an earlier one failed, so one push
+      # shows every result. --diff exits non-zero and prints the changes.
+      - name: Ruff format
+        if: ${{ !cancelled() }}
+        run: |
+          ruff format --diff .
+
+      # Reads .isort.cfg. Its `skip` replaces isort's default skips, so
+      # `isort .` would walk .venv and node_modules; like the pre-commit hook,
+      # this checks only the Python files git tracks.
+      - name: isort
+        if: ${{ !cancelled() }}
+        run: |
+          git ls-files -z -- '*.py' '*.pyi' | xargs -0 -r isort --check-only --diff
+
+  pyright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # pyrightconfig.json resolves imports from .venv in the repo root, so the
+      # locked dependencies go there. pyright itself is the version
+      # .pre-commit-config.yaml pins, not the newer one in poetry.lock.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry pyright==1.1.362
+          poetry config virtualenvs.in-project true
+          poetry install --no-root
+
+      - name: Run pyright
+        run: |
+          pyright

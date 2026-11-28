@@ -1,0 +1,54 @@
+.venv
+.data
+.idea
+.zed
+.vscode
+.env
+test.db
+var
+var/
+.pytest_cache
+htmlcov
+*/__pycache__
+__pycache__
+celerybeat-schedule
+chambers
+
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# testing
+coverage
+
+# production
+build
+
+# misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+
+#backend
+backend/src/tests/test.db
+# The suite's SQLite file and its -journal, -wal and -shm companions.
+backend/src/test.db*
+# Telegram client sessions: each one is a complete login to an account.
+*.session
+*.session-journal
+backend/.venv
+backend/.env
+
+# Claude
+claude/.venv
+.mcp.json

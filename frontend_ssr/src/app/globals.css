@@ -1,0 +1,136 @@
+/* Design tokens of the "light blueprint" design (STO.ua redesign — light).
+   Component styles read these variables, so a colour or radius is changed
+   here once. The font variables come from next/font in app/layout.tsx. */
+:root {
+  /* Surfaces */
+  --paper: #f7f5f0;
+  --surface: #ffffff;
+  --surface-muted: #faf9f6;
+  --sand: #f2efe8;
+
+  /* Lines */
+  --line: #e4e0d7;
+  --line-soft: #eeeae2;
+  --line-chip: #cfcac0;
+  --line-disabled: #ddd9d0;
+  /* Form controls need 3:1 against white (WCAG 1.4.11). */
+  --line-input: #8f8a80;
+
+  /* Text */
+  --ink: #1c1c1a;
+  --ink-2: #3f3e3a;
+  --text-muted: #47463f;
+  --text-subtle: #5c5b55;
+  --text-disabled: #6b6862;
+  --placeholder: #75716a;
+
+  /* Accent: soft orange. Text on it is ink, never white (white fails 4.5:1). */
+  --orange: #4689DB;
+  --orange-deep: #386cac;
+  --orange-darker: #22436c;
+  --peach: #b0c8e7;
+  --peach-line: #73a0d6;
+  --peach-border: #386cac;
+  --peach-text: #22436c;
+
+  /* Blueprint drawings */
+  --bp-bg: #eff1f3;
+  --bp-grid: #e0e1e2;
+  --bp-grid-minor: #dadbdc;
+  --bp-border: #c7c8c9;
+  --bp-line: #464646;
+  --bp-dim: #434343;
+  --bp-text: #464646;
+  /* Line work and dimensions of the SVG drawings (components/blueprints).
+     Too light for small text (about 4.3:1 on --bp-bg), so the captions keep
+     --bp-dim and --bp-text. */
+  --bp-drawing: #75716a;
+
+  /* States */
+  --green: #0d6900;
+  --green-bg: #e6f2e8;
+  --green-dot: #1e8a2e;
+  --warn-bg: #fff6e5;
+  --warn-border: #f3dcae;
+  --warn-text: #4d3a10;
+  --warn-icon: #8a5a00;
+  --danger: #a93226;
+  --danger-strong: #c0392b;
+  --danger-border: #f1c3bd;
+  --danger-bg: #fdf0ee;
+
+  --footer-bg: #22221f;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --shadow-card: 0 1px 2px rgba(28, 28, 26, 0.04), 0 8px 24px rgba(28, 28, 26, 0.05);
+  --shadow-raised: 0 1px 2px rgba(28, 28, 26, 0.04), 0 12px 32px rgba(28, 28, 26, 0.06);
+  --shadow-pop: 0 16px 40px rgba(28, 28, 26, 0.18);
+
+  /* Type */
+  --font-display: var(--font-fira), "Arial Narrow", sans-serif;
+  --font-body: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --page-width: 1280px;
+  --gutter: 24px;
+}
+
+/* Sticky footer layout.
+   The page is a full-height flex column, so <main> absorbs the free space and
+   the footer sits at the bottom of the viewport on short pages, while still
+   being pushed below the content on long ones. */
+html,
+body {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* After Bootstrap's reboot, so these win over its body defaults. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+a {
+  color: var(--orange-deep);
+}
+a:hover {
+  color: var(--orange-darker);
+}
+
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+/* One focus ring for every control, shown for keyboard focus only. */
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Bootstrap's own class: set by the dialogs to stop the page scrolling
+   under them. */
+body.modal-open {
+  overflow: hidden;
+}

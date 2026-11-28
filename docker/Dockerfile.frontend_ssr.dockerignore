@@ -1,0 +1,9 @@
+# Used only by Dockerfile.frontend_ssr (BuildKit picks up <Dockerfile>.dockerignore).
+# The build context is the repository root, so keep everything but frontend_ssr
+# out of it, along with local installs, build output and secrets.
+*
+!frontend_ssr
+frontend_ssr/node_modules
+frontend_ssr/.next
+frontend_ssr/.env*
+!frontend_ssr/.env.example

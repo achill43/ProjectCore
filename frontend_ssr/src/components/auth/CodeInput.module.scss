@@ -1,0 +1,29 @@
+.boxes {
+  display: flex;
+  gap: 8px;
+}
+
+.box {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 58px;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px rgba(255, 122, 69, 0.2);
+  }
+}
+
+.invalid {
+  border-color: var(--danger-strong);
+}

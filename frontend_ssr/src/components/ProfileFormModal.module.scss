@@ -1,0 +1,88 @@
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+// A group of radios that should look like any other field.
+.plainFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+// ---- Photo picker ----------------------------------------------------------------
+
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.photoControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+// ---- Option cards (user type) -------------------------------------------------
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line-chip);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    flex: 0 0 auto;
+    accent-color: var(--orange);
+  }
+}
+
+.optionSelected {
+  border-color: var(--orange);
+  background: var(--peach);
+  box-shadow: 0 0 0 1px var(--orange);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 15px;
+  }
+
+  span {
+    color: var(--text-subtle);
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 575px) {
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
