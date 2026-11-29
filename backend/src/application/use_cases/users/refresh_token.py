@@ -4,7 +4,7 @@ from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
 from domain.repositories.repositories import UserRepository
-from domain.entities.users import SessionResponce
+from application.dto.users import SessionResponce
 from utils.jwt_token import (
     check_expired_token,
     decode_token,

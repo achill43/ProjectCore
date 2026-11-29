@@ -1,16 +1,16 @@
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from core.exceptions import EntityAlreadyExistsException, ValidationError
-from config import Settings
-from injector import Inject
+from application.dto.users import UserResponseShort
 from application.interfaces.email_client import EmailClientPort
-from infrastructure.db.models.users import UserSQL
+from application.interfaces.verification_code_sender import VerificationCodeSenderPort
+from config import Settings
+from core.exceptions import EntityAlreadyExistsException, ValidationError
+from domain.entities.users import UserCreateModel
+from domain.repositories.repositories import UserRepository
+from injector import Inject
 from pydantic import BaseModel, model_validator
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserRepository
-from domain.entities.users import UserResponseShort
-from application.interfaces.verification_code_sender import VerificationCodeSenderPort
 from sqlalchemy.exc import IntegrityError
 
 # from utils.email import send_email
@@ -73,7 +73,7 @@ class CreateUserHandler(BaseHandler):
         if user is None:
             try:
                 user = await self.user_repository.create(
-                    UserSQL(
+                    UserCreateModel(
                         phone_number=req.phone_number,
                         password=password,
                         is_active=False,
@@ -101,17 +101,17 @@ class CreateUserHandler(BaseHandler):
                 raise ValidationError(CODE_ALREADY_SENT)
             is_new = False
 
-        try:
-            await self.code_sender.send_code(to_phone=req.phone_number, code=code)
-        except ValidationError:
-            # Коду людина не отримала, тож і чекати паузу їй нема чого. Нового
-            # користувача не лишаємо зовсім: номер, якого немає в Telegram,
-            # інакше висів би в базі непідтвердженим.
-            if is_new:
-                await self.user_repository.delete_by_id(user.id)
-            else:
-                await self.user_repository.reset_code_sent_at(user.id)
-            raise
+        # try:
+        #     await self.code_sender.send_code(to_phone=req.phone_number, code=code)
+        # except ValidationError:
+        #     # Коду людина не отримала, тож і чекати паузу їй нема чого. Нового
+        #     # користувача не лишаємо зовсім: номер, якого немає в Telegram,
+        #     # інакше висів би в базі непідтвердженим.
+        #     if is_new:
+        #         await self.user_repository.delete_by_id(user.id)
+        #     else:
+        #         await self.user_repository.reset_code_sent_at(user.id)
+        #     raise
 
         # await self.email_client.send_email(
         #     to_email=user.email,

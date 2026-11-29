@@ -1,45 +1,53 @@
-from enum import Enum
+from datetime import datetime
 
+from domain.entities import BaseDomainEntity
 from infrastructure.db.models.users import UserType
-from pydantic import BaseModel
-
-from . import BaseDomainEntity
+from pydantic import BaseModel, Field
 
 
-class FOPGroup(str, Enum):
-    FIRST = "first"
-    SECOND = "second"
-    THIRD = "third"
-
-
-class UserCreate(BaseModel):
+class UserCreateModel(BaseModel):
     phone_number: str
-    password: str
+    # The bcrypt hash, not the password itself.
+    password: str = Field(repr=False)
+    is_active: bool = False
+    one_time_code: str = ""
+    code_sent_at: datetime | None = None
 
 
-class UserResponse(BaseDomainEntity):
+class UserModel(BaseDomainEntity):
     phone_number: str
+    # The bcrypt hash. Kept out of repr so it does not end up in logs.
+    password: str = Field(repr=False)
+    is_active: bool
     one_time_code: str
-    is_active: bool
+    code_sent_at: datetime | None = None
+    code_attempts: int = 0
 
     class Config:
         from_attributes = True
 
 
-class UserResponseShort(BaseDomainEntity):
-    phone_number: str
-    is_active: bool
+class UserUpdateModel(BaseDomainEntity):
+    """The user to change and the fields to change; fields left unset keep
+    their stored values."""
 
-    class Config:
-        from_attributes = True
-
-
-class SessionResponce(BaseModel):
-    access_token: str
-    refresh_token: str
+    password: str | None = Field(default=None, repr=False)
+    is_active: bool | None = None
+    one_time_code: str | None = None
+    code_sent_at: datetime | None = None
+    code_attempts: int | None = None
 
 
-class UserProfileResponse(BaseDomainEntity):
+class UserProfileCreateModel(BaseModel):
+    user_id: int
+    first_name: str
+    last_name: str
+    email: str
+    user_type: UserType = UserType.USER
+    photo_url: str | None = None
+
+
+class UserProfileModel(BaseDomainEntity):
     user_id: int
     first_name: str
     last_name: str
@@ -49,13 +57,3 @@ class UserProfileResponse(BaseDomainEntity):
 
     class Config:
         from_attributes = True
-
-
-class UserProfileEmptyResponse(BaseModel):
-    id: None = None
-    user_id: int
-    first_name: str | None
-    last_name: str | None
-    email: str | None
-    user_type: UserType
-    photo_url: str | None

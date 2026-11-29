@@ -7,9 +7,9 @@ class BaseDomainEntity(BaseModel):
     id: int
 
 
-DomainEntity = TypeVar(
-    "DomainEntity", bound=BaseDomainEntity, covariant=True
-)  # Domain Entity Type
+# Invariant: a repository both returns it and takes it, in
+# map_to_infrastructure_entity.
+DomainEntity = TypeVar("DomainEntity", bound=BaseDomainEntity)  # Domain Entity Type
 ID = TypeVar("ID", bound=object, contravariant=True)  # ID Type
 CreateModel = TypeVar(
     "CreateModel", bound=object, contravariant=True

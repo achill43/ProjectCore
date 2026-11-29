@@ -1,4 +1,4 @@
-from domain.entities import PaginatedEntities
+from application.dto import PaginatedEntities
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 

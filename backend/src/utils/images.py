@@ -4,7 +4,7 @@ from pathlib import Path
 
 from core.exceptions import ValidationError
 from PIL import Image, ImageOps
-from domain.entities import UploadedFile
+from application.dto import UploadedFile
 
 # The stored file keeps its extension and is served with the content type that
 # extension implies, so anything else (.html, .svg) would be served from the

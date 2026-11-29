@@ -1,14 +1,14 @@
 import logging
 
+from application.dto import UploadedFile
+from application.dto.users import UserProfileResponse
 from application.interfaces.file_storage_services import FileStorageService
 from application.use_cases.users.create_user_profile import (
     CreateUserProfileRequest,
     ProfileUserType,
 )
 from config import Settings
-from core.exceptions import EntityAlreadyExistsException
-from domain.entities import UploadedFile
-from domain.entities.users import UserProfileResponse
+from core.exceptions import EntityAlreadyExistsException, EntityNotExistsException
 from domain.repositories.repositories import UserProfileRepository
 from infrastructure.db.models.users import UserType
 from injector import Inject
@@ -83,6 +83,8 @@ class UpdateUserProfileHandler(BaseHandler):
             user_profile = await self.user_profile_repository.get_by_user_id(
                 user_id=current_user.get("user_id")
             )
+            if not user_profile:
+                raise EntityNotExistsException("Профіль не знайдено!")
 
         new_photo_url = None
         if photo:

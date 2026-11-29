@@ -1,17 +1,25 @@
 from datetime import datetime
 from typing import Protocol
 
-from infrastructure.db.models.users import UserProfileSQL, UserSQL, UserType
-
+from domain.entities.users import (
+    UserCreateModel,
+    UserModel,
+    UserProfileCreateModel,
+    UserProfileModel,
+    UserUpdateModel,
+)
 from domain.repositories.base_repository import Repository
+from infrastructure.db.models.users import UserType
 
 
-class UserRepository(Repository[UserSQL, int, UserSQL, UserSQL], Protocol):
-    async def get_user_by_phone_number(self, phone_number: str) -> UserSQL | None: ...
+class UserRepository(
+    Repository[UserModel, int, UserCreateModel, UserUpdateModel], Protocol
+):
+    async def get_user_by_phone_number(self, phone_number: str) -> UserModel | None: ...
 
     async def get_user_and_type_by_phone_number(
         self, phone_number: str
-    ) -> tuple[UserSQL, UserType] | None: ...
+    ) -> tuple[UserModel, UserType] | None: ...
 
     async def activate_user(self, _id: int, one_time_code: str) -> bool: ...
 
@@ -27,10 +35,11 @@ class UserRepository(Repository[UserSQL, int, UserSQL, UserSQL], Protocol):
 
 
 class UserProfileRepository(
-    Repository[UserProfileSQL, int, UserProfileSQL, UserProfileSQL], Protocol
+    Repository[UserProfileModel, int, UserProfileCreateModel, UserProfileModel],
+    Protocol,
 ):
     async def exists_by_user_id(self, user_id: int) -> bool: ...
 
     async def exists_by_email(self, email: str) -> bool: ...
 
-    async def get_by_user_id(self, user_id: int) -> UserProfileSQL: ...
+    async def get_by_user_id(self, user_id: int) -> UserProfileModel | None: ...

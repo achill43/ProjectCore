@@ -5,7 +5,7 @@ from injector import Injector
 from infrastructure.db.models.users import UserType
 from domain.repositories.repositories import UserRepository
 from request_context import RequestContextProvider, RequestUserDataDict
-from domain.entities.users import UserResponse
+from application.dto.users import UserResponse
 from utils.jwt_token import check_expired_token, decode_token
 
 

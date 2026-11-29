@@ -1,12 +1,13 @@
 from enum import Enum
 
+from application.dto import UploadedFile
+from application.dto.users import UserProfileResponse
 from application.interfaces.file_storage_services import FileStorageService
 from config import Settings
 from core.exceptions import EntityAlreadyExistsException, NotAutorizationException
-from domain.entities import UploadedFile
-from domain.entities.users import UserProfileResponse
+from domain.entities.users import UserProfileCreateModel
 from domain.repositories.repositories import UserProfileRepository, UserRepository
-from infrastructure.db.models.users import UserProfileSQL, UserType
+from infrastructure.db.models.users import UserType
 from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
@@ -85,7 +86,7 @@ class CreateUserProfileHandler(BaseHandler):
 
         try:
             user_profile = await self.user_profile_repository.create(
-                UserProfileSQL(
+                UserProfileCreateModel(
                     user_id=current_user.get("user_id"),
                     first_name=req.first_name,
                     last_name=req.last_name,

@@ -10,7 +10,7 @@ from application.use_cases.users.update_user_profile import (
     UpdateUserProfileResponse,
 )
 from core.exceptions import EntityAlreadyExistsException, ValidationError
-from domain.entities import UploadedFile
+from application.dto import UploadedFile
 from factories import PNG_BYTES, WEBP_BYTES, UserProfileFactory
 from infrastructure.db.models.users import UserProfileSQL, UserType
 from infrastructure.db.sqlalchemy_repositories.users.user_profile_repository import (
