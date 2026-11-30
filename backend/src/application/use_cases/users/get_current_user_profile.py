@@ -1,12 +1,12 @@
-from core.exceptions import NotAutorizationException
+from application.dto.users import UserProfileEmptyResponse, UserProfileResponse
 from config import Settings
-from injector import Inject
+from core.exceptions import NotAutorizationException
+from domain.repositories.repositories import UserProfileRepository
 from infrastructure.db.models.users import UserType
+from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserProfileRepository
 from request_context import RequestContextProvider
-from domain.entities.users import UserProfileEmptyResponse, UserProfileResponse
 
 
 class GetCurrentUserProfileRequest(BaseModel, BaseRequest):

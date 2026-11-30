@@ -1,6 +1,6 @@
 import pytest
+from application.dto import UploadedFile
 from core.exceptions import ValidationError
-from domain.entities import UploadedFile
 from utils.images import MAX_IMAGE_SIZE, validate_image
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\nfake-image-data"

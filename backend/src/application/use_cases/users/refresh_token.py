@@ -1,10 +1,10 @@
+from application.dto.users import SessionResponce
 from config import Settings
+from domain.repositories.repositories import UserRepository
 from fastapi import HTTPException, status
 from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserRepository
-from domain.entities.users import SessionResponce
 from utils.jwt_token import (
     check_expired_token,
     decode_token,

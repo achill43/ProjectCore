@@ -1,12 +1,12 @@
 from uuid import uuid4
 
+from application.dto.users import SessionResponce, UserResponseShort
 from config import Settings
+from domain.repositories.repositories import UserRepository
 from fastapi import HTTPException, status
 from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserRepository
-from domain.entities.users import SessionResponce, UserResponseShort
 from utils.jwt_token import generate_token, generate_token_data
 from utils.password import verify_password
 

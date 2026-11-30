@@ -3,9 +3,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from uuid import uuid4
 
-from core.exceptions import ValidationError
-
 from application.interfaces.file_storage_services import FileStorageService
+from core.exceptions import ValidationError
 
 
 class LocalFileStorageService(FileStorageService):

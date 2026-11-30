@@ -2,8 +2,6 @@ from typing import Annotated
 
 from api.depends.auth_deps import get_current_user
 from api.depends.rate_limit_deps import limit_sign_ups
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
-from pydiator_core.mediatr import pydiator
 from api.routers.uploads import read_upload
 from application.use_cases.users.confirm_phone_number import (
     ConfirmPhoneNumberRequest,
@@ -31,6 +29,8 @@ from application.use_cases.users.update_user_profile import (
     UpdateUserProfileResponse,
 )
 from application.use_cases.users.user_login import UserLoginRequest, UserLoginResponse
+from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from pydiator_core.mediatr import pydiator
 from utils.images import MAX_IMAGE_SIZE
 
 users_router = APIRouter(prefix="/users", tags=["User"])

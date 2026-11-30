@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
 from typing import cast
 
-from infrastructure.db.models.users import UserProfileSQL, UserSQL, UserType
+from core.exceptions import EntityNotExistsException
+from domain.entities.users import UserCreateModel, UserModel, UserUpdateModel
 from domain.repositories.repositories import UserRepository
+from infrastructure.db.models.users import UserProfileSQL, UserSQL, UserType
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,17 +14,24 @@ class UserRegisterRepositorySQLAlchemy(UserRepository):
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(self, model: UserSQL) -> UserSQL:
+    async def map_to_domain_entity(self, model: UserSQL) -> UserModel:
+        return UserModel.model_validate(model)
+
+    async def map_to_infrastructure_entity(self, entity: UserModel) -> UserSQL:
+        return UserSQL(**entity.model_dump())
+
+    async def create(self, model: UserCreateModel) -> UserModel:
+        user = UserSQL(**model.model_dump())
         try:
-            self.db.add(model)
+            self.db.add(user)
             await self.db.commit()
         except IntegrityError:
             # Without the rollback the session stays in a failed transaction and
             # every later query of the same request fails with it.
             await self.db.rollback()
             raise
-        await self.db.refresh(model)
-        return model
+        await self.db.refresh(user)
+        return await self.map_to_domain_entity(user)
 
     async def renew_code(
         self, _id: int, password: str, one_time_code: str, sent_before: datetime
@@ -97,31 +106,34 @@ class UserRegisterRepositorySQLAlchemy(UserRepository):
         is_exists = True if is_exists else False
         return is_exists
 
-    async def update(self, entity: UserSQL) -> UserSQL:
-        await self.db.execute(
-            update(UserSQL)
-            .where(UserSQL.id == entity.id)
-            .values(
-                phone_number=entity.phone_number,
-                password=entity.password,
+    async def update(self, entity: UserUpdateModel) -> UserModel:
+        # Only the fields the caller set; the others keep their stored values.
+        values = entity.model_dump(exclude={"id"}, exclude_unset=True)
+        if values:
+            await self.db.execute(
+                update(UserSQL).where(UserSQL.id == entity.id).values(**values)
             )
-        )
-        await self.db.commit()
-        return entity
+            await self.db.commit()
+        user = await self.get_by_id(entity.id)
+        if user is None:
+            raise EntityNotExistsException("Користувача не знайдено!")
+        return user
 
-    async def get_by_id(self, _id: int) -> UserSQL:
+    async def get_by_id(self, _id: int) -> UserModel | None:
         result = await self.db.execute(select(UserSQL).filter_by(id=_id))
-        return result.scalar_one_or_none()
+        user = result.scalar_one_or_none()
+        return await self.map_to_domain_entity(user) if user else None
 
-    async def get_user_by_phone_number(self, phone_number: str) -> UserSQL:
+    async def get_user_by_phone_number(self, phone_number: str) -> UserModel | None:
         result = await self.db.execute(
             select(UserSQL).filter_by(phone_number=phone_number)
         )
-        return result.scalar_one_or_none()
+        user = result.scalar_one_or_none()
+        return await self.map_to_domain_entity(user) if user else None
 
     async def get_user_and_type_by_phone_number(
         self, phone_number: str
-    ) -> tuple[UserSQL, UserType] | None:
+    ) -> tuple[UserModel, UserType] | None:
         """The user and their type, in one query.
 
         The type comes from the profile. A user who has no profile yet is a
@@ -136,7 +148,8 @@ class UserRegisterRepositorySQLAlchemy(UserRepository):
         if row is None:
             return None
         user, user_type = row
-        return user, user_type or UserType.USER
+        user_model = await self.map_to_domain_entity(user)
+        return user_model, user_type or UserType.USER
 
     async def delete_by_id(self, _id: int):
         user = cast(

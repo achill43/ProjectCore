@@ -1,13 +1,13 @@
 from typing import cast
 
 import pytest
-from factories import UserProfileFactory
-from infrastructure.db.models.users import UserType
-from domain.entities.users import UserProfileEmptyResponse, UserProfileResponse
+from application.dto.users import UserProfileEmptyResponse, UserProfileResponse
 from application.use_cases.users.get_current_user_profile import (
     GetCurrentUserProfileRequest,
     GetCurrentUserProfileResponse,
 )
+from factories import UserProfileFactory
+from infrastructure.db.models.users import UserType
 
 
 async def _get(pydiator) -> GetCurrentUserProfileResponse:

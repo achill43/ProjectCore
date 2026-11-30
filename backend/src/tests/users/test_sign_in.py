@@ -3,13 +3,13 @@ from typing import cast
 from uuid import uuid4
 
 import pytest
-from factories import USER_PASSWORD
-from fastapi import HTTPException
 from application.use_cases.users.refresh_token import (
     RefreshTokenRequest,
     RefreshTokenResponse,
 )
 from application.use_cases.users.user_login import UserLoginRequest, UserLoginResponse
+from factories import USER_PASSWORD
+from fastapi import HTTPException
 from utils.jwt_token import generate_token
 
 

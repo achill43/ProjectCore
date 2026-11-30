@@ -1,13 +1,13 @@
 from typing import cast
 
 import pytest
+from application.dto import UploadedFile
 from application.use_cases.users.create_user_profile import (
     CreateUserProfileRequest,
     CreateUserProfileResponse,
     ProfileUserType,
 )
 from core.exceptions import EntityAlreadyExistsException, ValidationError
-from domain.entities import UploadedFile
 from domain.repositories.repositories import UserProfileRepository
 from factories import JPEG_BYTES, PNG_BYTES, UserProfileFactory, stored_image
 from infrastructure.db.models.users import UserProfileSQL, UserType

@@ -2,12 +2,12 @@ from datetime import datetime, timedelta
 
 import jwt
 from config import settings
+from domain.entities.users import UserModel
 from jwt.exceptions import DecodeError
-from infrastructure.db.models import UserSQL
 
 
 def generate_token_data(
-    user: UserSQL, jti: str, live_time: int, token_type: str
+    user: UserModel, jti: str, live_time: int, token_type: str
 ) -> dict:
     date_exp = (datetime.now() + timedelta(seconds=live_time)).timestamp()
     return {

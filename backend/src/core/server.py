@@ -1,6 +1,9 @@
 import logging
 from contextlib import asynccontextmanager
 
+from api.depends.rate_limit_deps import attach_sign_up_limiters
+from api.routers import include_routes
+from config import settings
 from core.exception_handles import ExceptionHandlers
 from core.exceptions import (
     EntityAlreadyExistsException,
@@ -14,15 +17,12 @@ from core.exceptions import (
 )
 from core.middlewares import MAX_REQUEST_BODY_SIZE, MaxBodySizeMiddleware
 from core.static_files import NoSniffStaticFiles
-from config import settings
-from api.depends.rate_limit_deps import attach_sign_up_limiters
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi_injector import InjectorMiddleware, RequestScopeOptions, attach_injector
 from injector_setup import injector_setup
 from pydiator_setup import setup_pydiator
-from api.routers import include_routes
 
 
 def init_app():

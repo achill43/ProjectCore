@@ -2,13 +2,13 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from core.exceptions import EntityAlreadyExistsException, ValidationError
+from application.dto.users import SessionResponce, UserResponseShort
 from config import Settings
+from core.exceptions import EntityAlreadyExistsException, ValidationError
+from domain.repositories.repositories import UserRepository
 from injector import Inject
 from pydantic import BaseModel
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserRepository
-from domain.entities.users import SessionResponce, UserResponseShort
 from utils.jwt_token import generate_token, generate_token_data
 from utils.password import verify_password
 
@@ -86,6 +86,8 @@ class ConfirmPhoneNumberHandler(BaseHandler):
             user.id, one_time_code=user.one_time_code
         ):
             raise ValidationError(CODE_NOT_VALID)
+        # activate_user changed the row, not this copy of it.
+        user = user.model_copy(update={"is_active": True})
         jti = uuid4().hex
         token_data = generate_token_data(
             user=user,

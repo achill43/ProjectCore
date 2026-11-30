@@ -5,25 +5,25 @@ from uuid import uuid4
 
 import pytest
 import pytest_asyncio
+from application.interfaces.file_storage_services import FileStorageService
+from application.interfaces.verification_code_sender import VerificationCodeSenderPort
 from core.server import app, init_app
-from infrastructure.db.db import Base, get_db
 from factories import FactorySession, UserFactory, UserProfileFactory, reset_sequences
 from factory.random import reseed_random
 from fastapi import Depends, FastAPI
 from fastapi_injector import InjectorMiddleware, attach_injector, request_scope
 from fastapi_injector.request_scope import RequestScope, _request_id_ctx
 from httpx import ASGITransport, AsyncClient
-from injector import Injector, InstanceProvider
-from injector_setup import injector_setup
+from infrastructure.db.db import Base, get_db
 from infrastructure.db.models.users import UserProfileSQL, UserSQL, UserType
-from pydiator_core.mediatr import Mediatr
-from pydiator_setup import setup_pydiator
-from request_context import RequestContextProvider, RequestUserDataDict
-from application.interfaces.file_storage_services import FileStorageService
 from infrastructure.external.file_storage_services.local_file_storage_service import (
     LocalFileStorageService,
 )
-from application.interfaces.verification_code_sender import VerificationCodeSenderPort
+from injector import Injector, InstanceProvider
+from injector_setup import injector_setup
+from pydiator_core.mediatr import Mediatr
+from pydiator_setup import setup_pydiator
+from request_context import RequestContextProvider, RequestUserDataDict
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from utils.jwt_token import generate_token, generate_token_data

@@ -1,11 +1,9 @@
 import logging
 
 import aiohttp
-from core.exceptions import ValidationError
+from application.interfaces.verification_code_sender import VerificationCodeSenderPort
 from config import Settings
-from application.interfaces.verification_code_sender import (
-    VerificationCodeSenderPort,
-)
+from core.exceptions import ValidationError
 
 logger = logging.getLogger(__name__)
 

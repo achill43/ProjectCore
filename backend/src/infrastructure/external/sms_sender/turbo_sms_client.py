@@ -1,8 +1,8 @@
 import json
 
 import requests
-from config import Settings
 from application.interfaces.sms_client import SMSClientPort
+from config import Settings
 from starlette.concurrency import run_in_threadpool
 
 

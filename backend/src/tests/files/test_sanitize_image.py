@@ -3,6 +3,7 @@ import zlib
 from io import BytesIO
 
 import pytest
+from application.dto import UploadedFile
 from core.exceptions import ValidationError
 from factories import (
     JPEG_BYTES,
@@ -14,7 +15,6 @@ from factories import (
     phone_photo,
 )
 from PIL import ExifTags, Image, ImageCms, PngImagePlugin
-from domain.entities import UploadedFile
 from utils.images import MAX_IMAGE_PIXELS, sanitize_image
 
 TOO_MANY_PIXELS_MESSAGE = "Роздільна здатність зображення не може перевищувати 40 Мп!"

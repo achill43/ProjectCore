@@ -1,16 +1,16 @@
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from core.exceptions import EntityAlreadyExistsException, ValidationError
-from config import Settings
-from injector import Inject
+from application.dto.users import UserResponseShort
 from application.interfaces.email_client import EmailClientPort
-from infrastructure.db.models.users import UserSQL
+from application.interfaces.verification_code_sender import VerificationCodeSenderPort
+from config import Settings
+from core.exceptions import EntityAlreadyExistsException, ValidationError
+from domain.entities.users import UserCreateModel
+from domain.repositories.repositories import UserRepository
+from injector import Inject
 from pydantic import BaseModel, model_validator
 from pydiator_core.interfaces import BaseHandler, BaseRequest, BaseResponse
-from domain.repositories.repositories import UserRepository
-from domain.entities.users import UserResponseShort
-from application.interfaces.verification_code_sender import VerificationCodeSenderPort
 from sqlalchemy.exc import IntegrityError
 
 # from utils.email import send_email
@@ -73,7 +73,7 @@ class CreateUserHandler(BaseHandler):
         if user is None:
             try:
                 user = await self.user_repository.create(
-                    UserSQL(
+                    UserCreateModel(
                         phone_number=req.phone_number,
                         password=password,
                         is_active=False,
