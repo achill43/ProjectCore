@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from core.exceptions import TooManyRequestsException
 from config import Settings
+from core.exceptions import TooManyRequestsException
 from fastapi import FastAPI, Request
 from utils.rate_limit import FixedWindowRateLimiter
 

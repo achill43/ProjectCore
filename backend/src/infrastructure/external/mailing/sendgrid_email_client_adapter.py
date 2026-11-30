@@ -1,5 +1,5 @@
-from config import Settings
 from application.interfaces.email_client import EmailClientPort
+from config import Settings
 from sendgrid import Email, SendGridAPIClient
 from sendgrid.helpers.mail import Mail
 from starlette.concurrency import run_in_threadpool

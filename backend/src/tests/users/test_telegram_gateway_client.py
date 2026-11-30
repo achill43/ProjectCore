@@ -1,7 +1,7 @@
 import aiohttp
 import pytest
-from core.exceptions import ValidationError
 from config import settings
+from core.exceptions import ValidationError
 from infrastructure.external.sms_sender.telegram_gateway_client import (
     CODE_TTL_SECONDS,
     TELEGRAM_GATEWAY_URL,

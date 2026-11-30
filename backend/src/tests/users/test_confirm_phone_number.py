@@ -2,10 +2,6 @@ from datetime import UTC, datetime, timedelta
 from typing import cast
 
 import pytest
-from core.exceptions import EntityAlreadyExistsException, ValidationError
-from factories import USER_PASSWORD, UserFactory
-from infrastructure.db.models.users import UserSQL
-from sqlalchemy import select
 from application.use_cases.users.confirm_phone_number import (
     ALREADY_CONFIRMED,
     CODE_LIFETIME,
@@ -15,6 +11,10 @@ from application.use_cases.users.confirm_phone_number import (
     ConfirmPhoneNumberRequest,
     ConfirmPhoneNumberResponse,
 )
+from core.exceptions import EntityAlreadyExistsException, ValidationError
+from factories import USER_PASSWORD, UserFactory
+from infrastructure.db.models.users import UserSQL
+from sqlalchemy import select
 from utils.jwt_token import decode_token
 
 

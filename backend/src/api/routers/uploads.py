@@ -1,5 +1,5 @@
-from fastapi import UploadFile
 from application.dto import UploadedFile
+from fastapi import UploadFile
 
 
 async def read_upload(upload: UploadFile | None, max_size: int) -> UploadedFile | None:

@@ -101,17 +101,17 @@ class CreateUserHandler(BaseHandler):
                 raise ValidationError(CODE_ALREADY_SENT)
             is_new = False
 
-        # try:
-        #     await self.code_sender.send_code(to_phone=req.phone_number, code=code)
-        # except ValidationError:
-        #     # Коду людина не отримала, тож і чекати паузу їй нема чого. Нового
-        #     # користувача не лишаємо зовсім: номер, якого немає в Telegram,
-        #     # інакше висів би в базі непідтвердженим.
-        #     if is_new:
-        #         await self.user_repository.delete_by_id(user.id)
-        #     else:
-        #         await self.user_repository.reset_code_sent_at(user.id)
-        #     raise
+        try:
+            await self.code_sender.send_code(to_phone=req.phone_number, code=code)
+        except ValidationError:
+            # Коду людина не отримала, тож і чекати паузу їй нема чого. Нового
+            # користувача не лишаємо зовсім: номер, якого немає в Telegram,
+            # інакше висів би в базі непідтвердженим.
+            if is_new:
+                await self.user_repository.delete_by_id(user.id)
+            else:
+                await self.user_repository.reset_code_sent_at(user.id)
+            raise
 
         # await self.email_client.send_email(
         #     to_email=user.email,

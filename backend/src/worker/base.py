@@ -33,11 +33,11 @@ import threading
 from collections.abc import Callable
 from typing import Any, ParamSpec, Protocol, TypeVar
 
-from core.exceptions import ServiceUnavailableException
 from celery import Task
 from celery.result import AsyncResult
 from celery.signals import worker_process_shutdown
 from config import settings
+from core.exceptions import ServiceUnavailableException
 from fastapi_injector import RequestScopeFactory, RequestScopeOptions, request_scope
 from injector import CallableProvider, Injector, InstanceProvider, singleton
 from injector_setup import injector_setup

@@ -1,11 +1,11 @@
+from application.dto.users import UserResponse
 from core.exceptions import PermissionDenideException
+from domain.repositories.repositories import UserRepository
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from injector import Injector
 from infrastructure.db.models.users import UserType
-from domain.repositories.repositories import UserRepository
+from injector import Injector
 from request_context import RequestContextProvider, RequestUserDataDict
-from application.dto.users import UserResponse
 from utils.jwt_token import check_expired_token, decode_token
 
 

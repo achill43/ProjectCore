@@ -1,9 +1,8 @@
 from enum import Enum
 
+from domain.entities import BaseDomainEntity
 from infrastructure.db.models.users import UserType
 from pydantic import BaseModel
-
-from domain.entities import BaseDomainEntity
 
 
 class FOPGroup(str, Enum):
